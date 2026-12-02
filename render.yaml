@@ -1,27 +1,21 @@
-# Render Blueprint for Bestie Bakery.
-# Deploys the whole monorepo as ONE service: the NestJS API also hosts the
-# built React SPA on the same origin, backed by a managed PostgreSQL database.
+# Render Blueprint for Bestie Bakery Management System
+# Deploys the unified app: NestJS backend serves both API and React frontend
 # Docs: https://render.com/docs/blueprint-spec
 databases:
   - name: bestie-db
     databaseName: bestie
     user: bestie
     plan: free
-    region: frankfurt
 
 services:
   - type: web
-    name: bestie
+    name: bestie-bms
     runtime: node
     plan: free
-    region: frankfurt
     branch: main
     autoDeploy: true
     healthCheckPath: /api/health
-    # NODE_ENV=production makes `npm ci` skip devDependencies, but the build
-    # needs the toolchain (nest CLI, typescript, vite, prisma) — so force it.
     buildCommand: npm ci --include=dev && npm run build:prod
-    # Apply pending migrations, then boot the API (which also serves the SPA).
     startCommand: npm run deploy:start
     envVars:
       - key: NODE_ENV
@@ -34,3 +28,5 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 12h
+      - key: PORT
+        value: 3001

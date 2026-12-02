@@ -5,7 +5,7 @@
   "type": "commonjs",
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,green \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:server": "nest start --watch",
+    "dev:server": "nest start --watch --entryFile server/main",
     "dev:client": "vite",
     "build": "npm run build:client && npm run build:server",
     "build:server": "nest build",
