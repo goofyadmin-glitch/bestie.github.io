@@ -50,3 +50,24 @@ Password for all seeded dev accounts: `bakery123`
 npm run build
 npm test
 ```
+
+## Deployment (Render — all-in-one)
+
+The monorepo deploys as a **single Render web service**: the NestJS API serves the built React SPA from the same origin, backed by a managed PostgreSQL database. This sidesteps the "two/three apps" split seen on Vercel/Netlify, where a long-lived Nest server + Prisma/Postgres connection pool doesn't fit the serverless model.
+
+`render.yaml` is a Render Blueprint that provisions both resources:
+- a **PostgreSQL** database (`bestie-db`)
+- the **web service** (`bestie`): builds with `npm ci --include=dev && npm run build:prod`, then starts with `npm run deploy:start` (applies `prisma migrate deploy`, then boots the API which also serves `apps/web/dist`).
+
+### Deploy steps
+1. Push the repository to GitHub (branch `main`).
+2. In Render: **New → Blueprint**, select the repo — Render reads `render.yaml` and creates the database + service.
+3. `JWT_SECRET` is auto-generated and `DATABASE_URL` is wired from the database. Adjust region/plan as needed.
+4. After the first successful deploy, seed the initial data once from the Render **Shell**:
+   ```bash
+   npm run db:seed
+   ```
+
+Production env vars: `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `PORT` (injected by Render). `WEB_ORIGIN` falls back to `RENDER_EXTERNAL_URL`, so no extra CORS config is needed.
+
+> The build command uses `npm ci --include=dev` on purpose: Render sets `NODE_ENV=production`, which makes `npm ci` skip devDependencies — but the build needs the toolchain (nest CLI, TypeScript, Vite, Prisma).
