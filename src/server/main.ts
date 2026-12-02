@@ -49,7 +49,7 @@ async function bootstrap() {
  * client-side (BrowserRouter) deep links resolve correctly.
  */
 function serveWebApp(app: NestExpressApplication): void {
-  const webDist = join(__dirname, '..', '..', 'client');
+  const webDist = join(__dirname, '..', '..', '..', 'client');
   const indexHtml = join(webDist, 'index.html');
 
   if (!existsSync(indexHtml)) {
