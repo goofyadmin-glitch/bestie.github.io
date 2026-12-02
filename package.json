@@ -1,0 +1,35 @@
+{
+  "name": "bms-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"npm run dev --workspace=@bms/api\" \"npm run dev --workspace=@bms/web\"",
+    "dev:api": "npm run dev --workspace=@bms/api",
+    "dev:web": "npm run dev --workspace=@bms/web",
+    "build": "npm run build --workspace=@bms/shared && npm run build --workspace=@bms/api && npm run build --workspace=@bms/web",
+    "test": "npm run build --workspace=@bms/shared && npm run test --workspace=@bms/shared && npm run build --workspace=@bms/api && npm run test --workspace=@bms/api && npm run test --workspace=@bms/web",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "npm run db:generate --workspace=@bms/api",
+    "db:migrate": "npm run db:migrate --workspace=@bms/api",
+    "db:seed": "npm run db:seed --workspace=@bms/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}
